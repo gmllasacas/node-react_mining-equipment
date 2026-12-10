@@ -3,6 +3,7 @@ import { X, History, Calendar, User, Clock, FileText, Loader2 } from 'lucide-rea
 import { Equipo, Mantenimiento } from '../types';
 import { api } from '../services/apiClient';
 import { Modal } from './Modal';
+import { useLocale } from '../i18n';
 
 interface HistoryModalProps {
   isOpen: boolean;
@@ -15,6 +16,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
   onClose,
   equipo,
 }) => {
+  const { messages, formatDateTime } = useLocale();
   const [mantenimientos, setMantenimientos] = useState<Mantenimiento[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,10 +35,10 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
       api
         .getMantenimientos(currentEquipo.id)
         .then((data) => setMantenimientos(data))
-        .catch((err) => setError(err.message || 'Error al cargar el historial'))
+        .catch((err) => setError(err.message || messages.historyModal.loadErrorFallback))
         .finally(() => setLoading(false));
     }
-  }, [isOpen, currentEquipo]);
+  }, [isOpen, currentEquipo, messages.historyModal.loadErrorFallback]);
 
   if (!currentEquipo) return null;
 
@@ -55,10 +57,11 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
           </div>
           <div>
             <h2 className="text-base font-bold text-gray-800">
-              Historial de Mantenimientos
+              {messages.historyModal.title}
             </h2>
             <p className="text-xs text-gray-400">
-              Equipo: <span className="font-mono font-semibold text-gray-700">{currentEquipo.codigo}</span>
+              {messages.historyModal.equipmentPrefix}{' '}
+              <span className="font-mono font-semibold text-gray-700">{currentEquipo.codigo}</span>
             </p>
           </div>
         </div>
@@ -75,7 +78,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
         {loading ? (
           <div className="py-12 flex flex-col items-center justify-center text-gray-400 space-y-2">
             <Loader2 className="w-6 h-6 animate-spin text-violet-500" />
-            <span className="text-xs">Cargando intervenciones históricas...</span>
+            <span className="text-xs">{messages.historyModal.loadingHistory}</span>
           </div>
         ) : error ? (
           <div className="p-4 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 text-xs text-center">
@@ -84,9 +87,11 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
         ) : mantenimientos.length === 0 ? (
           <div className="py-12 text-center text-gray-400 space-y-2">
             <History className="w-10 h-10 mx-auto text-gray-300" />
-            <p className="text-sm font-semibold text-gray-700">Sin mantenimientos registrados</p>
+            <p className="text-sm font-semibold text-gray-700">
+              {messages.historyModal.emptyTitle}
+            </p>
             <p className="text-xs text-gray-400 max-w-xs mx-auto">
-              Este equipo aún no ha completado su primer ciclo de servicio programado.
+              {messages.historyModal.emptyDescription}
             </p>
           </div>
         ) : (
@@ -102,7 +107,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs pb-2 border-b border-gray-200/60 mb-2">
                   <div className="flex items-center space-x-1.5 text-gray-700 font-semibold">
                     <Calendar className="w-3.5 h-3.5 text-violet-500" />
-                    <span>{new Date(m.fecha).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                    <span>{formatDateTime(m.fecha)}</span>
                   </div>
 
                   <div className="flex items-center space-x-1 font-mono text-emerald-600 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full text-xs">
@@ -114,7 +119,10 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
                 {m.tecnico && (
                   <div className="flex items-center space-x-1.5 text-xs text-gray-600 mb-1">
                     <User className="w-3.5 h-3.5 text-sky-500 shrink-0" />
-                    <span>Técnico: <strong className="text-gray-900">{m.tecnico}</strong></span>
+                    <span>
+                      {messages.historyModal.technicianPrefix}{' '}
+                      <strong className="text-gray-900">{m.tecnico}</strong>
+                    </span>
                   </div>
                 )}
 
@@ -124,7 +132,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
                     <p className="leading-relaxed">{m.descripcion}</p>
                   </div>
                 ) : (
-                  <p className="text-xs text-gray-400 italic">Sin observaciones registradas.</p>
+                  <p className="text-xs text-gray-400 italic">{messages.historyModal.noNotes}</p>
                 )}
               </div>
             ))}
@@ -138,7 +146,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
           onClick={onClose}
           className="btn-secondary text-xs"
         >
-          Cerrar
+          {messages.common.close}
         </button>
       </div>
     </Modal>

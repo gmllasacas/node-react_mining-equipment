@@ -7,6 +7,7 @@ import {
   RegistrarMantenimientoPayload,
   Mantenimiento,
 } from '../types';
+import { getActiveLocale, getFrontendMessages } from '../i18n';
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4000').replace(/\/+$/, '');
 const API_KEY = import.meta.env.VITE_API_KEY || '';
@@ -20,13 +21,15 @@ class ApiError extends Error {
 
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+  const activeLocale = getActiveLocale();
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    'x-locale': activeLocale,
     ...(options.headers as Record<string, string>),
   };
 
-  // Inyectar x-api-key si está configurada (salvo para /health que es público)
+  // Inject x-api-key if configured (except for /health which is public)
   if (API_KEY && !endpoint.includes('/health')) {
     headers['x-api-key'] = API_KEY;
   }
@@ -44,7 +47,9 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   }
 
   if (!response.ok) {
-    const errorMessage = data?.message || `Error HTTP ${response.status}: ${response.statusText}`;
+    const errorMessage =
+      data?.message ||
+      getFrontendMessages(activeLocale).api.httpError(response.status, response.statusText);
     throw new ApiError(errorMessage, response.status, data?.details);
   }
 

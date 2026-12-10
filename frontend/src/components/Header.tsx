@@ -1,6 +1,7 @@
 import React from 'react';
-import { Plus, RefreshCw, CheckCircle2, AlertTriangle, HardHat, Loader2 } from 'lucide-react';
+import { Plus, RefreshCw, CheckCircle2, AlertTriangle, HardHat, Loader2, Globe } from 'lucide-react';
 import { HealthStatus } from '../types';
+import { SUPPORTED_LOCALES, useLocale } from '../i18n';
 
 interface HeaderProps {
   health: HealthStatus | null;
@@ -15,6 +16,7 @@ export const Header: React.FC<HeaderProps> = ({
   onPingHealth,
   onNewEquipment,
 }) => {
+  const { locale, setLocale, messages } = useLocale();
   const isHealthy = health?.status === 'healthy' && health?.services?.database === 'connected';
 
   return (
@@ -29,17 +31,42 @@ export const Header: React.FC<HeaderProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-base font-bold text-gray-900 tracking-tight">
-                  Registro de Equipos Mineros
+                  {messages.header.brandTitle}
                 </span>
               </div>
               <p className="text-xs text-gray-500 hidden sm:block">
-                Monitoreo de horómetros y control de ciclos de mantenimiento
+                {messages.header.brandSubtitle}
               </p>
             </div>
           </div>
 
-          {/* Right Actions: Interactive Health Tag/Button + New Equipment */}
+          {/* Right Actions: Language Switcher + Health Tag/Button + New Equipment */}
           <div className="flex items-center space-x-3">
+            {/* Language Switcher */}
+            <div
+              className="flex items-center bg-gray-50 border border-gray-200 rounded-lg p-0.5 text-xs font-semibold"
+              role="group"
+              aria-label={messages.header.languageLabel}
+              title={messages.header.languageLabel}
+            >
+              <Globe className="w-3.5 h-3.5 text-gray-400 mx-1.5 hidden sm:block" />
+              {SUPPORTED_LOCALES.map((loc) => (
+                <button
+                  key={loc}
+                  type="button"
+                  onClick={() => setLocale(loc)}
+                  aria-pressed={locale === loc}
+                  className={`px-2 py-1 rounded-md uppercase transition-colors ${
+                    locale === loc
+                      ? 'bg-white text-violet-700 shadow-2xs font-bold'
+                      : 'text-gray-500 hover:text-gray-800'
+                  }`}
+                >
+                  {loc}
+                </button>
+              ))}
+            </div>
+
             {/* Interactive Health Tag / Button */}
             <button
               onClick={onPingHealth}
@@ -53,27 +80,31 @@ export const Header: React.FC<HeaderProps> = ({
               }`}
               title={
                 health
-                  ? `Clic para ejecutar ping. Estado: ${health.status} | DB: ${health.services.database} | Latencia: ${health.responseTimeMs || 2}ms`
-                  : 'Clic para comprobar conexión con la API'
+                  ? messages.header.healthTitle(
+                      health.status,
+                      health.services.database,
+                      health.responseTimeMs || 2
+                    )
+                  : messages.header.healthTitleDefault
               }
             >
               {loadingHealth ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-gray-600" />
-                  <span>Comprobando...</span>
+                  <span>{messages.header.checking}</span>
                 </>
               ) : isHealthy ? (
                 <>
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>API Saludable</span>
+                  <span>{messages.header.apiHealthy}</span>
                   <RefreshCw className="w-3 h-3 text-emerald-600 opacity-60 hover:opacity-100 ml-0.5" />
                 </>
               ) : (
                 <>
                   <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
                   <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
-                  <span>API Desconectada</span>
+                  <span>{messages.header.apiDisconnected}</span>
                   <RefreshCw className="w-3 h-3 text-rose-600 ml-0.5" />
                 </>
               )}
@@ -85,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="btn bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold gap-1.5 shadow-sm"
             >
               <Plus className="w-4 h-4" />
-              <span>Nuevo Equipo</span>
+              <span>{messages.header.newEquipment}</span>
             </button>
           </div>
         </div>

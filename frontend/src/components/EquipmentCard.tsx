@@ -12,6 +12,7 @@ import {
   FastForward,
 } from 'lucide-react';
 import { Equipo, TipoEquipo } from '../types';
+import { useLocale } from '../i18n';
 
 interface EquipmentCardProps {
   equipo: Equipo;
@@ -30,6 +31,8 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
   onEdit,
   onDelete,
 }) => {
+  const { messages, formatNumber } = useLocale();
+
   const percentage = Math.min(
     100,
     Math.round((equipo.horas_en_ciclo / equipo.intervalo_mantenimiento) * 100)
@@ -43,17 +46,6 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
         return <Hammer className="w-5 h-5 text-sky-600" />;
       case 'perforadora':
         return <Cog className="w-5 h-5 text-emerald-600" />;
-    }
-  };
-
-  const getTipoLabel = (tipo: TipoEquipo) => {
-    switch (tipo) {
-      case 'camion':
-        return 'Camión Minero';
-      case 'excavadora':
-        return 'Excavadora Hidráulica';
-      case 'perforadora':
-        return 'Perforadora de Oruga';
     }
   };
 
@@ -77,7 +69,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
                 {equipo.codigo}
               </div>
               <div className="text-xs text-gray-500 font-medium">
-                {getTipoLabel(equipo.tipo)}
+                {messages.common.equipmentTypeDescriptions[equipo.tipo]}
               </div>
             </div>
           </div>
@@ -87,14 +79,14 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
             <button
               onClick={() => onEdit(equipo)}
               className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
-              title="Editar equipo"
+              title={messages.card.editTitle}
             >
               <Edit2 className="w-4 h-4" />
             </button>
             <button
               onClick={() => onDelete(equipo)}
               className="p-1 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-              title="Eliminar equipo"
+              title={messages.card.deleteTitle}
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -106,12 +98,14 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
           {equipo.requiere_mantenimiento ? (
             <span className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
               <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-              Requiere Mantenimiento Urgente
+              {messages.card.urgentMaintenance}
             </span>
           ) : (
             <span className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              Operativo ({equipo.intervalo_mantenimiento - equipo.horas_en_ciclo}h restantes)
+              {messages.card.operationalRemaining(
+                equipo.intervalo_mantenimiento - equipo.horas_en_ciclo
+              )}
             </span>
           )}
         </div>
@@ -119,15 +113,17 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
         {/* Horometer readings */}
         <div className="grid grid-cols-2 gap-3 py-3 border-t border-b border-gray-100 mb-4 text-xs">
           <div>
-            <span className="text-gray-400 block mb-0.5">Horómetro Total:</span>
+            <span className="text-gray-400 block mb-0.5">{messages.card.totalHourMeter}</span>
             <span className="text-sm font-bold font-mono text-gray-900">
-              {equipo.horometro.toLocaleString('es-ES', { minimumFractionDigits: 1 })}h
+              {formatNumber(equipo.horometro, { minimumFractionDigits: 1 })}h
             </span>
           </div>
           <div>
-            <span className="text-gray-400 block mb-0.5">Último Servicio:</span>
+            <span className="text-gray-400 block mb-0.5">{messages.card.lastService}</span>
             <span className="text-sm font-bold font-mono text-gray-700">
-              {equipo.horometro_ultimo_mantenimiento.toLocaleString('es-ES', { minimumFractionDigits: 1 })}h
+              {formatNumber(equipo.horometro_ultimo_mantenimiento, {
+                minimumFractionDigits: 1,
+              })}h
             </span>
           </div>
         </div>
@@ -136,7 +132,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
         <div className="mb-5 space-y-1.5">
           <div className="flex justify-between text-xs font-mono font-medium">
             <span className="text-gray-500">
-              Ciclo: {equipo.horas_en_ciclo} / {equipo.intervalo_mantenimiento}h
+              {messages.card.cycleLabel(equipo.horas_en_ciclo, equipo.intervalo_mantenimiento)}
             </span>
             <span
               className={`font-semibold ${
@@ -171,7 +167,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
         <button
           onClick={() => onSimulateHours(equipo, 50)}
           className="btn-secondary text-xs px-2.5 py-1.5 text-amber-700 font-semibold gap-1"
-          title="Simular uso: incrementa +50 horas"
+          title={messages.card.simulateTitle}
         >
           <FastForward className="w-3.5 h-3.5" />
           <span>+50h</span>
@@ -182,10 +178,10 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
           <button
             onClick={() => onViewHistory(equipo)}
             className="btn-secondary text-xs px-2.5 py-1.5 gap-1"
-            title="Ver historial de intervenciones"
+            title={messages.card.historyTitle}
           >
             <History className="w-3.5 h-3.5" />
-            <span>Historial</span>
+            <span>{messages.card.historyButton}</span>
           </button>
 
           {/* Maintenance */}
@@ -198,7 +194,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
             }`}
           >
             <Wrench className="w-3.5 h-3.5" />
-            <span>Servicio</span>
+            <span>{messages.card.serviceButton}</span>
           </button>
         </div>
       </div>

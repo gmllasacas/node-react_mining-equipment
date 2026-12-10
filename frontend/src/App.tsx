@@ -20,6 +20,7 @@ import {
   RegistrarMantenimientoPayload,
 } from './types';
 import { api } from './services/apiClient';
+import { useLocale } from './i18n';
 import { Header } from './components/Header';
 import { MetricsCards } from './components/MetricsCards';
 import { EquipmentCard } from './components/EquipmentCard';
@@ -30,6 +31,10 @@ import { HistoryModal } from './components/HistoryModal';
 import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 
 export function App() {
+  const { messages } = useLocale();
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+
   const [equipos, setEquipos] = useState<Equipo[]>([]);
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -104,7 +109,7 @@ export function App() {
       setHealth(data);
       if (isManualPing) {
         showNotification(
-          `Ping exitoso: API y base de datos respondiendo en ${data.responseTimeMs || 2}ms`,
+          messagesRef.current.app.pingSuccess(data.responseTimeMs || 2),
           'success'
         );
       }
@@ -116,7 +121,7 @@ export function App() {
         uptime: 0,
       });
       if (isManualPing) {
-        showNotification(`Fallo de conexión con la API: ${err.message}`, 'error');
+        showNotification(messagesRef.current.app.pingError(err.message), 'error');
       }
     } finally {
       setLoadingHealth(false);
@@ -131,7 +136,7 @@ export function App() {
       const data = await api.getEquipos();
       setEquipos(data);
     } catch (err: any) {
-      setError(err.message || 'No se pudo conectar con el servidor backend');
+      setError(err.message || messagesRef.current.app.serverConnectionFallbackError);
     } finally {
       setLoading(false);
     }
@@ -140,7 +145,7 @@ export function App() {
   useEffect(() => {
     fetchEquipos();
     checkHealth(false);
-    // Verificación automática periódica del endpoint /health cada 10 minutos
+    // Periodic automatic check of /health every 10 minutes
     const interval = setInterval(() => checkHealth(false), 600000);
     return () => clearInterval(interval);
   }, [fetchEquipos, checkHealth]);
@@ -150,11 +155,11 @@ export function App() {
     if (equipoToEdit) {
       const updated = await api.updateEquipo(equipoToEdit.id, payload);
       setEquipos((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
-      showNotification(`Equipo ${updated.codigo} actualizado exitosamente`, 'success');
+      showNotification(messages.app.equipmentUpdated(updated.codigo), 'success');
     } else {
       const created = await api.createEquipo(payload as NuevoEquipoPayload);
       setEquipos((prev) => [...prev, created]);
-      showNotification(`Equipo ${created.codigo} registrado exitosamente`, 'success');
+      showNotification(messages.app.equipmentCreated(created.codigo), 'success');
     }
     setEquipoToEdit(null);
   };
@@ -167,17 +172,17 @@ export function App() {
       setEquipos((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
       if (updated.requiere_mantenimiento && !equipo.requiere_mantenimiento) {
         showNotification(
-          `¡Alerta! ${updated.codigo} alcanzó el umbral (${updated.horas_en_ciclo}h en ciclo) y requiere mantenimiento preventivo.`,
+          messages.app.maintenanceAlert(updated.codigo, updated.horas_en_ciclo),
           'warning'
         );
       } else {
         showNotification(
-          `+${increment}h añadidas a ${updated.codigo} (Total: ${updated.horometro}h, Ciclo: ${updated.horas_en_ciclo}h)`,
+          messages.app.hoursAdded(increment, updated.codigo, updated.horometro, updated.horas_en_ciclo),
           'info'
         );
       }
     } catch (err: any) {
-      alert(`Error al simular horas: ${err.message}`);
+      showNotification(messages.app.simulateHoursError(err.message), 'error');
     }
   };
 
@@ -188,10 +193,7 @@ export function App() {
   ) => {
     const res = await api.createMantenimiento(equipoId, payload);
     setEquipos((prev) => prev.map((e) => (e.id === res.equipo.id ? res.equipo : e)));
-    showNotification(
-      `Mantenimiento registrado para ${res.equipo.codigo}. Ciclo reiniciado a 0h.`,
-      'success'
-    );
+    showNotification(messages.app.maintenanceRegistered(res.equipo.codigo), 'success');
   };
 
   // Handle Delete Equipment Request (Open Modal)
@@ -205,7 +207,7 @@ export function App() {
     if (!equipoToDelete) return;
     await api.deleteEquipo(equipoToDelete.id);
     setEquipos((prev) => prev.filter((e) => e.id !== equipoToDelete.id));
-    showNotification(`Equipo ${equipoToDelete.codigo} eliminado correctamente`, 'info');
+    showNotification(messages.app.equipmentDeleted(equipoToDelete.codigo), 'info');
     setEquipoToDelete(null);
   };
 
@@ -275,7 +277,7 @@ export function App() {
           <button
             onClick={dismissToast}
             className="text-gray-400 hover:text-white p-1 rounded-md hover:bg-gray-800 transition-colors shrink-0"
-            aria-label="Cerrar notificación"
+            aria-label={messages.app.closeNotificationAria}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -299,10 +301,10 @@ export function App() {
         <div className="sm:flex sm:justify-between sm:items-center">
           <div className="mb-4 sm:mb-0">
             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
-              Control de Flota y Mantenimiento
+              {messages.app.pageTitle}
             </h1>
             <p className="text-xs text-gray-500 mt-1">
-              Monitoreo continuo de horómetros y seguimiento de ciclos de mantenimiento preventivo
+              {messages.app.pageSubtitle}
             </p>
           </div>
 
@@ -316,7 +318,7 @@ export function App() {
                     ? 'bg-violet-600 text-white shadow-2xs'
                     : 'text-gray-400 hover:text-gray-700'
                 }`}
-                title="Vista en Tabla"
+                title={messages.app.tableViewTitle}
               >
                 <List className="w-4 h-4" />
               </button>
@@ -327,7 +329,7 @@ export function App() {
                     ? 'bg-violet-600 text-white shadow-2xs'
                     : 'text-gray-400 hover:text-gray-700'
                 }`}
-                title="Vista en Tarjetas"
+                title={messages.app.gridViewTitle}
               >
                 <LayoutGrid className="w-4 h-4" />
               </button>
@@ -347,7 +349,7 @@ export function App() {
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Buscar por código (ej. CAM-101)..."
+              placeholder={messages.app.searchPlaceholder}
               className="form-input pl-9 font-mono"
             />
           </div>
@@ -357,19 +359,21 @@ export function App() {
             {/* Filter by Type */}
             <div className="flex items-center space-x-1 bg-gray-50 border border-gray-200 p-1 rounded-lg">
               <span className="text-gray-400 px-2 flex items-center gap-1 font-semibold">
-                <Filter className="w-3 h-3" /> Tipo:
+                <Filter className="w-3 h-3" /> {messages.app.filterTypeLabel}
               </span>
               {(['todos', 'camion', 'excavadora', 'perforadora'] as const).map((tipo) => (
                 <button
                   key={tipo}
                   onClick={() => setFilterTipo(tipo)}
-                  className={`px-2.5 py-1 rounded-md capitalize transition-colors ${
+                  className={`px-2.5 py-1 rounded-md transition-colors ${
                     filterTipo === tipo
                       ? 'bg-white text-violet-700 font-bold shadow-2xs'
                       : 'text-gray-500 hover:text-gray-800'
                   }`}
                 >
-                  {tipo}
+                  {tipo === 'todos'
+                    ? messages.app.filterAllTypes
+                    : messages.common.equipmentTypes[tipo]}
                 </button>
               ))}
             </div>
@@ -384,7 +388,7 @@ export function App() {
                     : 'text-gray-500 hover:text-gray-800'
                 }`}
               >
-                Todos
+                {messages.app.filterAllStatus}
               </button>
               <button
                 onClick={() => setFilterEstado('operativo')}
@@ -394,7 +398,7 @@ export function App() {
                     : 'text-gray-500 hover:text-gray-800'
                 }`}
               >
-                Operativos
+                {messages.app.filterOperational}
               </button>
               <button
                 onClick={() => setFilterEstado('alerta')}
@@ -404,7 +408,7 @@ export function App() {
                     : 'text-gray-500 hover:text-gray-800'
                 }`}
               >
-                Requiere Servicio
+                {messages.app.filterRequiresService}
               </button>
             </div>
           </div>
@@ -414,14 +418,14 @@ export function App() {
         {loading ? (
           <div className="py-24 flex flex-col items-center justify-center space-y-3">
             <Loader2 className="w-8 h-8 text-violet-600 animate-spin" />
-            <p className="text-sm text-gray-500">Cargando flota minera...</p>
+            <p className="text-sm text-gray-500">{messages.app.loadingFleet}</p>
           </div>
         ) : error ? (
           <div className="py-16 text-center space-y-3">
             <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 max-w-lg mx-auto flex items-start space-x-3 text-left">
               <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-rose-600" />
               <div>
-                <p className="font-semibold text-sm">Error de Comunicación con el Servidor</p>
+                <p className="font-semibold text-sm">{messages.app.serverErrorTitle}</p>
                 <p className="text-xs text-rose-600 mt-1">{error}</p>
                 <button
                   onClick={() => {
@@ -430,7 +434,7 @@ export function App() {
                   }}
                   className="mt-3 px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-semibold"
                 >
-                  Reintentar Conexión
+                  {messages.app.retryConnection}
                 </button>
               </div>
             </div>
@@ -438,11 +442,11 @@ export function App() {
         ) : filteredEquipos.length === 0 ? (
           <div className="py-20 text-center space-y-3 card-cruip">
             <HardHat className="w-12 h-12 text-gray-300 mx-auto" />
-            <p className="text-base font-semibold text-gray-800">No se encontraron equipos</p>
+            <p className="text-base font-semibold text-gray-800">{messages.app.noEquipmentTitle}</p>
             <p className="text-xs text-gray-500 max-w-sm mx-auto">
               {searchTerm || filterTipo !== 'todos' || filterEstado !== 'todos'
-                ? 'Ninguna maquinaria coincide con los criterios de búsqueda y filtros seleccionados.'
-                : 'Aún no hay maquinaria registrada en el sistema. Comienza creando un nuevo equipo.'}
+                ? messages.app.noEquipmentFiltered
+                : messages.app.noEquipmentEmpty}
             </p>
           </div>
         ) : viewMode === 'table' ? (
@@ -491,7 +495,7 @@ export function App() {
 
       {/* Footer */}
       <footer className="border-t border-gray-200 bg-white py-6 text-center text-xs text-gray-500">
-        <p>Mantenimiento Preventivo</p>
+        <p>{messages.app.footerText}</p>
       </footer>
 
       {/* Modals */}

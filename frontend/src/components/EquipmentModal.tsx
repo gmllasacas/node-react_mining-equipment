@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Truck, AlertCircle } from 'lucide-react';
 import { Equipo, TipoEquipo, NuevoEquipoPayload, ActualizarEquipoPayload } from '../types';
 import { Modal } from './Modal';
+import { useLocale } from '../i18n';
 
 interface EquipmentModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
   onSubmit,
   equipoToEdit,
 }) => {
+  const { messages } = useLocale();
   const [codigo, setCodigo] = useState('');
   const [tipo, setTipo] = useState<TipoEquipo>('camion');
   const [horometro, setHorometro] = useState<number>(0);
@@ -40,18 +42,20 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
     setError(null);
 
     if (!codigo.trim()) {
-      setError('El código de equipo es obligatorio');
+      setError(messages.equipmentModal.codeRequiredError);
       return;
     }
 
     if (horometro < 0) {
-      setError('El horómetro no puede ser negativo');
+      setError(messages.equipmentModal.negativeHourMeterError);
       return;
     }
 
     if (equipoToEdit && horometro < equipoToEdit.horometro_ultimo_mantenimiento) {
       setError(
-        `El horómetro no puede ser inferior al último servicio registrado (${equipoToEdit.horometro_ultimo_mantenimiento}h)`
+        messages.equipmentModal.hourMeterBelowLastServiceError(
+          equipoToEdit.horometro_ultimo_mantenimiento
+        )
       );
       return;
     }
@@ -65,7 +69,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
       });
       onClose();
     } catch (err: any) {
-      setError(err.message || 'Error al guardar el equipo');
+      setError(err.message || messages.equipmentModal.saveErrorFallback);
     } finally {
       setLoading(false);
     }
@@ -80,7 +84,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
             <Truck className="w-4 h-4" />
           </div>
           <h2 className="text-base font-bold text-gray-800">
-            {equipoToEdit ? 'Editar Equipo Minero' : 'Registrar Nuevo Equipo'}
+            {equipoToEdit ? messages.equipmentModal.editTitle : messages.equipmentModal.createTitle}
           </h2>
         </div>
         <button
@@ -103,13 +107,13 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
         {/* Código */}
           <div>
             <label className="block text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-1.5">
-              Código Único
+              {messages.equipmentModal.uniqueCodeLabel}
             </label>
             <input
               type="text"
               value={codigo}
               onChange={(e) => setCodigo(e.target.value)}
-              placeholder="Ej. CAM-105"
+              placeholder={messages.equipmentModal.codePlaceholder}
               className="form-input font-mono"
               required
             />
@@ -118,7 +122,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
           {/* Tipo de Maquinaria */}
           <div>
             <label className="block text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-1.5">
-              Tipo de Maquinaria
+              {messages.equipmentModal.machineryTypeLabel}
             </label>
             <div className="grid grid-cols-3 gap-2">
               <button
@@ -130,7 +134,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
                     : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300'
                 }`}
               >
-                <div className="text-xs">Camión</div>
+                <div className="text-xs">{messages.common.equipmentTypes.camion}</div>
                 <div className="text-[10px] text-gray-400 font-mono">500h</div>
               </button>
 
@@ -143,7 +147,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
                     : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300'
                 }`}
               >
-                <div className="text-xs">Excavadora</div>
+                <div className="text-xs">{messages.common.equipmentTypes.excavadora}</div>
                 <div className="text-[10px] text-gray-400 font-mono">250h</div>
               </button>
 
@@ -156,7 +160,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
                     : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300'
                 }`}
               >
-                <div className="text-xs">Perforadora</div>
+                <div className="text-xs">{messages.common.equipmentTypes.perforadora}</div>
                 <div className="text-[10px] text-gray-400 font-mono">300h</div>
               </button>
             </div>
@@ -165,7 +169,10 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
           {/* Horómetro */}
           <div>
             <label className="block text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-1.5">
-              {equipoToEdit ? 'Lectura Actual' : 'Horómetro Inicial'} (Horas)
+              {equipoToEdit
+                ? messages.equipmentModal.currentReadingLabel
+                : messages.equipmentModal.initialHourMeterLabel}{' '}
+              ({messages.equipmentModal.hoursUnitLabel})
             </label>
             <input
               type="number"
@@ -178,7 +185,9 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
             />
             {equipoToEdit && (
               <p className="text-[11px] text-gray-400 mt-1">
-                Horómetro en último servicio: {equipoToEdit.horometro_ultimo_mantenimiento}h
+                {messages.equipmentModal.lastServiceHourMeter(
+                  equipoToEdit.horometro_ultimo_mantenimiento
+                )}
               </p>
             )}
           </div>
@@ -190,14 +199,18 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
               onClick={onClose}
               className="btn-secondary"
             >
-              Cancelar
+              {messages.common.cancel}
             </button>
             <button
               type="submit"
               disabled={loading}
               className="btn-primary"
             >
-              {loading ? 'Guardando...' : equipoToEdit ? 'Guardar Cambios' : 'Crear Equipo'}
+              {loading
+                ? messages.equipmentModal.saving
+                : equipoToEdit
+                ? messages.equipmentModal.saveChanges
+                : messages.equipmentModal.createEquipment}
             </button>
           </div>
         </form>

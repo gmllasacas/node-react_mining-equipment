@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { X, Wrench, AlertCircle, CheckCircle } from 'lucide-react';
 import { Equipo, RegistrarMantenimientoPayload } from '../types';
 import { Modal } from './Modal';
+import { useLocale } from '../i18n';
 
 interface MaintenanceModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
   onSubmit,
   equipo,
 }) => {
+  const { messages } = useLocale();
   const [tecnico, setTecnico] = useState('');
   const [descripcion, setDescripcion] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +46,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
       setDescripcion('');
       onClose();
     } catch (err: any) {
-      setError(err.message || 'Error al registrar el mantenimiento');
+      setError(err.message || messages.maintenanceModal.registerErrorFallback);
     } finally {
       setLoading(false);
     }
@@ -60,10 +62,11 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
           </div>
           <div>
             <h2 className="text-base font-bold text-gray-800">
-              Registrar Servicio de Mantenimiento
+              {messages.maintenanceModal.title}
             </h2>
             <p className="text-xs text-gray-400">
-              Equipo: <span className="font-mono font-semibold text-gray-700">{currentEquipo.codigo}</span>
+              {messages.maintenanceModal.equipmentPrefix}{' '}
+              <span className="font-mono font-semibold text-gray-700">{currentEquipo.codigo}</span>
             </p>
           </div>
         </div>
@@ -88,23 +91,27 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
         <div className="p-3.5 rounded-lg bg-gray-50 border border-gray-200 text-xs space-y-1">
           <div className="flex items-center space-x-1.5 text-emerald-600 font-semibold">
             <CheckCircle className="w-4 h-4" />
-            <span>Reinicio Atómico de Ciclo:</span>
+            <span>{messages.maintenanceModal.atomicResetTitle}</span>
           </div>
           <p className="text-gray-500 leading-relaxed">
-            El servicio se fijará en <strong className="font-mono text-gray-800">{currentEquipo.horometro}h</strong> y el contador de horas transcurridas en el ciclo volverá a <strong className="font-mono text-emerald-600">0h</strong>.
+            {messages.maintenanceModal.atomicResetPart1}
+            <strong className="font-mono text-gray-800">{currentEquipo.horometro}h</strong>
+            {messages.maintenanceModal.atomicResetPart2}
+            <strong className="font-mono text-emerald-600">0h</strong>
+            {messages.maintenanceModal.atomicResetPart3}
           </p>
         </div>
 
         {/* Técnico */}
         <div>
           <label className="block text-xs font-semibold uppercase text-gray-500 mb-1.5">
-            Técnico Responsable
+            {messages.maintenanceModal.technicianLabel}
           </label>
           <input
             type="text"
             value={tecnico}
             onChange={(e) => setTecnico(e.target.value)}
-            placeholder="Ej. Ing. Carlos Pérez"
+            placeholder={messages.maintenanceModal.technicianPlaceholder}
             className="form-input"
           />
         </div>
@@ -112,13 +119,13 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
         {/* Descripción */}
         <div>
           <label className="block text-xs font-semibold uppercase text-gray-500 mb-1.5">
-            Observaciones del Servicio
+            {messages.maintenanceModal.notesLabel}
           </label>
           <textarea
             rows={3}
             value={descripcion}
             onChange={(e) => setDescripcion(e.target.value)}
-            placeholder="Ej. Cambio de aceite, filtros y revisión de sistema hidráulico."
+            placeholder={messages.maintenanceModal.notesPlaceholder}
             className="form-input resize-none"
           />
         </div>
@@ -130,14 +137,16 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
             onClick={onClose}
             className="btn-secondary"
           >
-            Cancelar
+            {messages.common.cancel}
           </button>
           <button
             type="submit"
             disabled={loading}
             className="btn bg-rose-500 hover:bg-rose-600 text-white shadow-sm disabled:opacity-50"
           >
-            {loading ? 'Registrando...' : 'Confirmar Mantenimiento'}
+            {loading
+              ? messages.maintenanceModal.submitting
+              : messages.maintenanceModal.confirmButton}
           </button>
         </div>
       </form>

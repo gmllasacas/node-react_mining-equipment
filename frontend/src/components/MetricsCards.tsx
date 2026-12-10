@@ -1,12 +1,14 @@
 import React from 'react';
 import { Truck, CheckCircle2, AlertOctagon, Clock } from 'lucide-react';
 import { Equipo } from '../types';
+import { useLocale } from '../i18n';
 
 interface MetricsCardsProps {
   equipos: Equipo[];
 }
 
 export const MetricsCards: React.FC<MetricsCardsProps> = ({ equipos }) => {
+  const { messages, formatNumber } = useLocale();
   const totalEquipos = equipos.length;
   const requierenMantenimiento = equipos.filter((e) => e.requiere_mantenimiento).length;
   const operativos = totalEquipos - requierenMantenimiento;
@@ -18,7 +20,7 @@ export const MetricsCards: React.FC<MetricsCardsProps> = ({ equipos }) => {
       <div className="card-cruip p-5">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-            Total Maquinaria
+            {messages.metrics.totalMachinery}
           </span>
           <div className="w-8 h-8 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center">
             <Truck className="w-4 h-4" />
@@ -26,7 +28,7 @@ export const MetricsCards: React.FC<MetricsCardsProps> = ({ equipos }) => {
         </div>
         <div className="flex items-baseline gap-2">
           <span className="text-3xl font-bold text-gray-900">{totalEquipos}</span>
-          <span className="text-xs text-gray-500">unidades registradas</span>
+          <span className="text-xs text-gray-500">{messages.metrics.registeredUnits}</span>
         </div>
       </div>
 
@@ -34,7 +36,7 @@ export const MetricsCards: React.FC<MetricsCardsProps> = ({ equipos }) => {
       <div className="card-cruip p-5">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-            Equipos Operativos
+            {messages.metrics.operationalEquipment}
           </span>
           <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
             <CheckCircle2 className="w-4 h-4" />
@@ -52,7 +54,7 @@ export const MetricsCards: React.FC<MetricsCardsProps> = ({ equipos }) => {
       <div className="card-cruip p-5">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-            Requieren Servicio
+            {messages.metrics.requiresService}
           </span>
           <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
             requierenMantenimiento > 0
@@ -73,7 +75,9 @@ export const MetricsCards: React.FC<MetricsCardsProps> = ({ equipos }) => {
               ? 'bg-rose-50 text-rose-700 font-semibold'
               : 'bg-gray-100 text-gray-600'
           }`}>
-            {requierenMantenimiento > 0 ? 'Atención Inmediata' : 'Sin Alertas'}
+            {requierenMantenimiento > 0
+              ? messages.metrics.immediateAttention
+              : messages.metrics.noAlerts}
           </span>
         </div>
       </div>
@@ -82,7 +86,7 @@ export const MetricsCards: React.FC<MetricsCardsProps> = ({ equipos }) => {
       <div className="card-cruip p-5">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-            Horas Totales Flota
+            {messages.metrics.totalFleetHours}
           </span>
           <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
             <Clock className="w-4 h-4" />
@@ -90,9 +94,9 @@ export const MetricsCards: React.FC<MetricsCardsProps> = ({ equipos }) => {
         </div>
         <div className="flex items-baseline gap-2">
           <span className="text-3xl font-bold text-gray-900">
-            {totalHoras.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+            {formatNumber(totalHoras, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
           </span>
-          <span className="text-xs text-gray-500">horas de uso</span>
+          <span className="text-xs text-gray-500">{messages.metrics.operatingHours}</span>
         </div>
       </div>
     </div>
