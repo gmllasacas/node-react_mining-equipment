@@ -1,14 +1,16 @@
 import { Request, Response } from 'express';
 import { prisma } from '../prisma';
 import { formatearEquipo } from '../utils/formatters';
+import { getRequestMessages } from '../i18n';
 
 export async function registrarMantenimiento(req: Request, res: Response) {
+  const msg = getRequestMessages(req);
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) {
       return res.status(400).json({
         error: true,
-        message: 'El identificador de equipo debe ser un número entero válido',
+        message: msg.equipment.invalidId,
         details: null,
       });
     }
@@ -20,7 +22,7 @@ export async function registrarMantenimiento(req: Request, res: Response) {
     if (!equipo) {
       return res.status(404).json({
         error: true,
-        message: `Equipo con ID ${id} no encontrado`,
+        message: msg.equipment.notFound(id),
         details: null,
       });
     }
@@ -47,7 +49,7 @@ export async function registrarMantenimiento(req: Request, res: Response) {
 
     return res.status(201).json({
       error: false,
-      message: 'Mantenimiento registrado y ciclo de servicio reiniciado exitosamente',
+      message: msg.maintenance.registeredSuccess,
       mantenimiento: {
         id: nuevoMantenimiento.id,
         equipo_id: nuevoMantenimiento.equipoId,
@@ -62,19 +64,20 @@ export async function registrarMantenimiento(req: Request, res: Response) {
   } catch (error) {
     return res.status(500).json({
       error: true,
-      message: 'Error interno al registrar el mantenimiento',
+      message: msg.maintenance.registerError,
       details: error instanceof Error ? error.message : null,
     });
   }
 }
 
 export async function listarMantenimientosPorEquipo(req: Request, res: Response) {
+  const msg = getRequestMessages(req);
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) {
       return res.status(400).json({
         error: true,
-        message: 'El identificador de equipo debe ser un número entero válido',
+        message: msg.equipment.invalidId,
         details: null,
       });
     }
@@ -86,7 +89,7 @@ export async function listarMantenimientosPorEquipo(req: Request, res: Response)
     if (!equipo) {
       return res.status(404).json({
         error: true,
-        message: `Equipo con ID ${id} no encontrado`,
+        message: msg.equipment.notFound(id),
         details: null,
       });
     }
@@ -110,7 +113,7 @@ export async function listarMantenimientosPorEquipo(req: Request, res: Response)
   } catch (error) {
     return res.status(500).json({
       error: true,
-      message: 'Error interno al consultar el historial de mantenimientos',
+      message: msg.maintenance.historyError,
       details: error instanceof Error ? error.message : null,
     });
   }

@@ -1,53 +1,87 @@
-# Registro de Equipos Mineros
+# Mining Equipment Registry
 
-Sistema integral para el control de horas de uso (horómetro), seguimiento de ciclos de mantenimiento preventivo y registro histórico de intervenciones en maquinaria minera.
+[English](README.md) | [Español](README.es.md)
 
-El proyecto está diseñado bajo una arquitectura desacoplada (Frontend y Backend independientes), con despliegue automatizado en un solo comando (`./deploy.sh`) y optimización de costos mediante infraestructura híbrida.
+![React](https://img.shields.io/badge/React-19-20232A?style=flat&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat&logo=vite&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=flat&logo=tailwindcss&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22-339933?style=flat&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-4-000000?style=flat&logo=express&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?style=flat&logo=prisma&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?style=flat&logo=mysql&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-3-6E9F18?style=flat&logo=vitest&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat&logo=docker&logoColor=white)
+![Nginx](https://img.shields.io/badge/Nginx-1.27-009639?style=flat&logo=nginx&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI/CD-2088FF?style=flat&logo=githubactions&logoColor=white)
+![Railway](https://img.shields.io/badge/Railway-Deploy-0B0D0E?style=flat&logo=railway&logoColor=white)
+
+Full-stack system for tracking operating hours (hour meter), monitoring preventive maintenance cycles, and recording historical service interventions for mining machinery.
+
+The project is built on a decoupled architecture (independent Frontend and Backend services) with single-command automated deployment (`./deploy.sh`) and container-ready configuration for local Docker Compose or Railway.
 
 ---
 
-## Qué hace la aplicación
+## What the Application Does
 
-* **Gestión de Equipos (CRUD):** Registro, edición, detalle y eliminación de maquinaria: camiones, excavadoras y perforadoras. Cada equipo cuenta con un código único y una lectura de horómetro acumulado.
-* **Cálculo de Mantenimiento Preventivo:** Monitorea las horas de operación transcurridas desde el último servicio según el tipo de equipo:
-  * **Camión:** intervalo de 500 horas.
-  * **Excavadora:** intervalo de 250 horas.
-  * **Perforadora:** intervalo de 300 horas.
-  * Si $\text{horómetro actual} - \text{horómetro último mantenimiento} \ge \text{intervalo}$, la aplicación reporta visual y lógicamente el estado **"Requiere mantenimiento"**.
-* **Historial y Reinicio de Ciclo:** Permite registrar cada intervención técnica (fecha, técnico, descripción y lectura de horómetro). En una transacción atómica, se guarda el historial y se actualiza la base del horómetro, reiniciando el ciclo operativo del equipo.
-* **Diagnóstico del Sistema:** Endpoint dedicado `GET /health` que verifica la disponibilidad del proceso y la conectividad activa con la base de datos relacional.
+* **Equipment Management (CRUD):** Create, view, update, and delete mining equipment across three categories (`camion`, `excavadora`, `perforadora`). Each unit has a unique code and an accumulated hour meter reading.
+* **Preventive Maintenance Calculation:** Tracks operating hours elapsed since the last service based on equipment type:
+  * **Truck (`camion`):** 500-hour interval.
+  * **Excavator (`excavadora`):** 250-hour interval.
+  * **Drill (`perforadora`):** 300-hour interval.
+  * When `current_hour_meter - last_maintenance_hour_meter >= interval`, the system flags the unit as **"Requires maintenance"** (`Requiere mantenimiento`).
+* **Service History & Cycle Reset:** Records each technical intervention (date, technician, description, and service hour meter reading). Within an atomic database transaction (`prisma.$transaction`), the history record is saved and the maintenance baseline is updated, resetting the equipment's operating cycle.
+* **System Diagnostics:** Dedicated `GET /health` endpoint verifying process availability and active connectivity with the relational database.
+* **API Key Protection:** Business endpoints under `/api/*` require the `x-api-key` request header.
 
 ---
 
-## Arquitectura y Stack Tecnológico
+## Architecture & Tech Stack
 
-| Capa | Tecnología | Plataforma de Publicación |
+| Layer | Technology | Deployment Target |
 | :--- | :--- | :--- |
-| **Frontend** | React 19, Vite, TypeScript, Tailwind CSS | **Railway / Docker Nginx** (Servicio web independiente con URL pública propia) |
-| **Backend** | Node.js (v24+), Express, TypeScript, Prisma ORM | **Railway / VPS** (Servicio Node.js con URL pública independiente) |
-| **Base de Datos** | MySQL 8.4 (Transacciones ACID) | **Railway MySQL** (Servicio gestionado en red privada) |
-| **Pruebas** | Vitest | Pruebas unitarias de dominio puras (en memoria, sin dependencias de BD) |
-| **CI / CD** | GitHub Actions | Validación automática en cada push |
+| **Frontend** | React 19, Vite 6, TypeScript 5.7, Tailwind CSS 3.4, Lucide React | **Railway / Docker Nginx 1.27** (Independent web service with its own public URL) |
+| **Backend** | Node.js 22, Express 4, TypeScript 5.7, Prisma ORM 6 | **Railway / Docker Node 22** (Independent Node.js API service with its own public URL) |
+| **Database** | MySQL 8.4 (ACID Transactions) | **Railway MySQL / Docker MySQL 8.4** (Managed or containerized instance) |
+| **Testing** | Vitest 3, Supertest | Unit, security, and route integration test suites |
+| **CI / CD** | GitHub Actions | Automated test, build, Docker verification, and deploy pipeline |
 
-El contrato formal de datos, API REST y límites del sistema se encuentra detallado en [`CONTRACT.md`](./CONTRACT.md), y la hoja de ruta de desarrollo en [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md).
+The formal data contract, REST API endpoints, and system boundaries are specified in [`CONTRACT.md`](./CONTRACT.md).
 
 ---
 
-## Cómo levantarlo en local
+## Running Locally
 
-### Prerrequisitos
-* Node.js v24+ y npm.
-* MySQL 8.4 corriendo localmente (por ejemplo mediante Laragon o servicio local).
-* Git y cURL.
+### Prerequisites
+* Node.js 22+ and npm.
+* MySQL 8.4 running locally (e.g., Laragon or a local MySQL service), or Docker Desktop for containerized execution.
+* Git and cURL.
 
-### 1. Clonar y configurar variables de entorno
+### Option A: Docker Compose (Recommended)
 
-```bash
-git clone <url-del-repositorio>
-cd fullstack_vps
-```
+1. Copy the root environment template:
+   ```bash
+   cp .env.example .env
+   ```
+2. Build and start all services (`db`, `backend`, `frontend`):
+   ```bash
+   docker compose up -d --build
+   ```
+3. Optional: seed sample data (6 equipment records in various maintenance states):
+   ```bash
+   make seed
+   # or:
+   docker compose exec backend npx prisma db seed
+   ```
 
-Crear los archivos de entorno a partir de los ejemplos:
+Default service URLs:
+* **Frontend:** `http://localhost:80`
+* **Backend API:** `http://localhost:4000`
+* **Health Check:** `http://localhost:4000/health`
+
+### Option B: Manual Local Development
+
+#### 1. Configure environment files
 
 **Backend (`backend/.env`):**
 ```env
@@ -65,143 +99,115 @@ VITE_API_URL="http://localhost:4000"
 VITE_API_KEY="mining_secret_key_2026"
 ```
 
-### 2. Base de datos y dependencias del Backend
+#### 2. Database and Backend setup
 
 ```bash
 cd backend
 npm install
 npx prisma migrate dev --name init
-npm run db:seed    # Opcional: Carga datos de prueba (6 equipos en distintos estados)
+npm run db:seed    # Optional: loads 6 sample equipment records
 npm run dev
 ```
-El backend estará disponible en `http://localhost:4000` y el health check en `http://localhost:4000/health`.
+The backend will be available at `http://localhost:4000` and the health check at `http://localhost:4000/health`.
 
-### 3. Levantar el Frontend
+#### 3. Start the Frontend
 
-En otra terminal:
+In another terminal:
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-La aplicación web estará accesible en `http://localhost:5173`.
+The web application will be accessible at `http://localhost:5173`.
 
-### 4. Opción alternativa con Docker Compose
+### Running Automated Tests
 
-Si cuentas con Docker instalado, puedes levantar la base de datos, backend y frontend en un solo paso:
-```bash
-docker compose up -d --build
-```
-
-### 5. Ejecutar Pruebas Automatizadas
-
-Las pruebas unitarias validan la lógica de negocio del horómetro y las reglas de mantenimiento de forma pura en memoria (ejecución en menos de 50ms, sin requerir servidor MySQL activo):
+The backend test suite in `backend/tests/` covers domain maintenance rules (`unit/maintenanceRules.test.ts`), API key authentication (`unit/apiKeyAuth.test.ts`), and API route integration (`integration/routes.test.ts`):
 
 ```bash
 cd backend
 npm test
+# or from the repository root:
+make test
 ```
 
-La conectividad con la base de datos real se valida automáticamente durante el despliegue con el Smoke Test de `GET /health`.
+---
+
+## Database Seeding & Persistence (`RUN_SEED`)
+
+The `RUN_SEED` environment variable controls initial seeding of the 6 sample equipment records defined in the contract:
+
+* **`RUN_SEED=false` (Default & Recommended):**
+  * Protects existing database records.
+  * Container startups and deployments (`./deploy.sh`, `make deploy`, or GitHub Actions) run `prisma migrate deploy`, applying schema migrations without wiping or altering existing data.
+* **`RUN_SEED=true` (Initial One-Time Use Only):**
+  * When deploying to an empty database for the first time, set `RUN_SEED=true` to preload the 6 sample records.
+  * **Important:** Reset `RUN_SEED=false` (or remove the variable) after the first deployment so subsequent restarts do not reset data.
+* **On-Demand Manual Seeding:**
+  ```bash
+  make seed
+  # or with Docker directly:
+  docker compose exec backend npx prisma db seed
+  ```
 
 ---
 
-## Sembrado de Datos y Persistencia (`RUN_SEED`)
+## Automated Deployment (`./deploy.sh` / `make deploy`)
 
-La variable de entorno `RUN_SEED` controla la carga inicial de los 6 equipos de prueba del contrato en la base de datos MySQL:
-
-* **`RUN_SEED=false` (Valor por defecto y recomendado):**
-  * Protege la integridad de la base de datos.
-  * Los despliegues (`./deploy.sh`, `make deploy` o GitHub Actions) únicamente ejecutan `prisma migrate deploy`, aplicando cambios de esquema sin borrar ni alterar registros existentes.
-  * Garantiza que los nuevos equipos creados y los mantenimientos registrados no se pierdan en futuras actualizaciones.
-* **`RUN_SEED=true` (Uso único inicial):**
-  * Si la base de datos en producción o local está vacía y deseas precargar los 6 equipos de prueba, puedes definir `RUN_SEED=true` durante el primer arranque.
-  * **Importante:** Una vez concluido el primer despliegue con éxito, debes volver a configurarlo en `RUN_SEED=false` (o eliminar la variable) para evitar que el script de sembrado limpie y reinicie las tablas en despliegues posteriores.
-* **Sembrado manual bajo demanda:**
-  * Puedes ejecutar el sembrado en cualquier momento sin alterar variables de entorno mediante:
-    ```bash
-    make seed
-    # o directamente con Docker:
-    docker compose exec backend npx prisma db seed
-    ```
-
----
-
-## Cómo desplegarlo (Automatización)
-
-### Despliegue con un Solo Comando (`./deploy.sh` o `make deploy`)
-
-El despliegue automatizado completo se realiza desde la raíz del proyecto con un único comando:
+Run the full automated local/VPS deployment pipeline from the repository root:
 
 ```bash
 ./deploy.sh
-# o alternativamente:
+# or:
 make deploy
 ```
 
-#### Fases ejecutadas por `./deploy.sh`:
-1. **Pre-flight Check:** Valida la presencia de herramientas requeridas (`node`, `npm`, `git`, `curl`, `docker`), la disponibilidad del motor Docker y las variables en los archivos `.env`.
-2. **Pruebas Automatizadas:** Ejecuta la suite de pruebas unitarias, de seguridad y de integración (`npm test` con Vitest). Si falla cualquier prueba, cancela el despliegue.
-3. **Build:** Construye y optimiza las imágenes Docker multi-stage para backend (Node 22 Alpine) y frontend (Nginx 1.27 Alpine) con inyección de variables.
-4. **Migraciones de Base de Datos:** Espera a que MySQL 8.4 alcance estado saludable (`healthy`) y aplica `prisma migrate deploy` de forma idempotente.
-5. **Publicación y Orquestación:** Inicia los contenedores con Docker Compose coordinando sus dependencias y reinicios.
-6. **Smoke Test y Health Check:**
-   * Verifica `GET /health` en el backend esperando HTTP 200 y `"status": "healthy"`.
-   * Verifica `GET /api/equipos` con cabecera `x-api-key` esperando HTTP 200.
-   * Verifica la barrera de seguridad: petición sin clave rechazada con HTTP 401 Unauthorized.
-   * Verifica la disponibilidad del Frontend Web Nginx esperando HTTP 200.
-7. **Rollback Automático ante Fallos:** Si cualquier verificación o paso falla, la directiva `trap 'rollback' ERR INT TERM` detiene los contenedores inestables, preserva la base de datos y finaliza con código de error `exit 1`.
-
-El script es completamente **idempotente**: puede ejecutarse múltiples veces consecutivas sin romper nada ni alterar datos existentes.
+### Phases executed by `./deploy.sh`
+1. **Pre-flight Check:** Verifies required tools (`node`, `npm`, `git`, `curl`, `docker`), ensures the Docker daemon is running, and validates `.env` variables (auto-generating `.env` from `.env.example` if missing).
+2. **Automated Tests:** Ensures MySQL is running and executes `npm test` (Vitest) in `backend/`. Aborts on any failure.
+3. **Build:** Builds multi-stage Docker images for the backend (`node:22-alpine`) and frontend (`nginx:1.27-alpine`).
+4. **Database Migrations:** Waits for MySQL 8.4 to report `healthy` and runs `prisma migrate deploy`.
+5. **Service Startup:** Orchestrates containers with `docker compose up -d --remove-orphans`.
+6. **Live Smoke Tests:**
+   * Verifies `GET /health` returns HTTP `200` and `"status":"healthy"`.
+   * Verifies `GET /api/equipos` with `x-api-key` returns HTTP `200`.
+   * Verifies `GET /api/equipos` without an API key is rejected with HTTP `401`.
+   * Verifies the Nginx frontend responds with HTTP `200`.
+7. **Automatic Rollback on Failure:** Uses `trap 'rollback' ERR INT TERM` to stop unstable application containers while preserving the database container and volume.
 
 ---
 
-## Pipeline de Integración Continua (CI/CD en GitHub Actions)
+## CI/CD Pipeline (GitHub Actions)
 
-El repositorio incluye un flujo automatizado en [`.github/workflows/ci-cd.yml`](./.github/workflows/ci-cd.yml) que se ejecuta en cada `push` o `pull request` hacia `main` o `master`:
+The workflow in [`.github/workflows/ci-cd.yml`](./.github/workflows/ci-cd.yml) runs on every `push` or `pull_request` to `main` or `master`:
 
-1. **Job `test-and-build`:**
-   * Levanta un contenedor de servicio efímero de MySQL 8.4 con healthcheck nativo.
-   * Instala dependencias con caché npm, genera el cliente Prisma, ejecuta migraciones y sembrado de prueba.
-   * Compila el backend TypeScript (`npm run build`).
-   * Ejecuta la suite de 28 pruebas automatizadas (Vitest).
-   * Compila el Frontend SPA con Vite y guarda los artefactos de producción (`dist/`).
-2. **Job `docker-verification`:**
-   * Construye las imágenes Docker con Buildx y levanta la pila con `docker compose up -d --build`.
-   * Espera la salud de los contenedores y ejecuta smoke tests de red contra `/health`, `/api/equipos` (200 y 401) y Nginx.
-3. **Job `deploy`:**
-   * Se ejecuta automáticamente tras la aprobación de pruebas cuando se realiza un `push` a `main`.
-   * Utilizando el secreto `RAILWAY_TOKEN`, realiza el despliegue automatizado continuo hacia los servicios de Railway (`backend` y `frontend`).
-
----
-
-## Despliegue en Railway (Dos URLs Públicas Independientes)
-
-Cumpliendo estrictamente con el requisito de **"Frontend y backend separados, cada uno con su propia URL pública"**, la arquitectura en Railway se estructura en dos servicios desacoplados:
-
-1. **Servicio Backend (`backend`):**
-   * Contenedor Node.js 22 Alpine con Express y Prisma.
-   * Expone su propia URL pública HTTPS (ej. `https://mining-backend-production.up.railway.app`).
-   * Conectado a la base de datos MySQL en red privada (`${{MySQL.DATABASE_URL}}`).
-2. **Servicio Frontend (`frontend`):**
-   * Contenedor Nginx 1.27 Alpine que sirve la SPA compilada.
-   * Expone su propia URL pública HTTPS (ej. `https://mining-frontend-production.up.railway.app`).
-   * Conectado a la API backend mediante `VITE_API_URL` y protegido con `VITE_API_KEY`.
-3. **Servicio Base de Datos (`MySQL`):**
-   * Instancia MySQL 8.4 gestionada en Railway con transacciones ACID y volumen persistente.
+1. **`test-and-build`:**
+   * Spins up an ephemeral MySQL 8.4 service container with health checks.
+   * Installs dependencies, generates the Prisma client, runs `prisma migrate deploy` and `prisma db seed`.
+   * Builds the TypeScript backend (`npm run build`) and runs the Vitest suite (`npm test`).
+   * Builds the Vite frontend SPA (`npm run build`) and uploads the `frontend-dist` artifact.
+2. **`docker-verification`:**
+   * Builds and starts the full stack using `docker compose up -d --build`.
+   * Seeds the database and executes live smoke tests against `/health`, `/api/equipos` (200 and 401), and the Nginx frontend.
+3. **`deploy`:**
+   * Runs on pushes to `main` or `master` after `test-and-build` and `docker-verification` succeed.
+   * When `RAILWAY_TOKEN` is configured in GitHub Secrets, deploys the `backend` and `frontend` services via Railway CLI.
 
 ---
 
-## Uso de Inteligencia Artificial y Prácticas de Ingeniería
+## Railway Deployment (Two Independent Public URLs)
 
-En cumplimiento con las instrucciones del proyecto y las buenas prácticas de transparencia técnica:
+In Railway, the system runs as three linked services:
 
-* **Herramientas de IA Utilizadas:** Se utilizó **Google Antigravity** con modelos **Gemini 3.8 Flash (High)** como copiloto técnico durante el ciclo de vida del desarrollo.
-* **Metodología (Spec-Driven Development):** El desarrollo se realizó siguiendo un proceso formal de especificación previa:
-  1. Definición estricta de límites de alcance (*In Scope / Out of Scope*) y reglas de negocio antes de generar código.
-  2. Redacción del contrato técnico en [`CONTRACT.md`](./CONTRACT.md) como única fuente de verdad para API, base de datos y scripts.
-  3. Tipado estricto en TypeScript (`"strict": true`, sin `any`) e interfaces compartidas entre cliente y servidor.
-* **Supervisión y Criterio Humano:**
-  * **Arquitectura de Microservicios Desacoplada:** Se optó por una arquitectura contenerizada en Railway donde el backend y el frontend corren como contenedores independientes con URLs públicas HTTPS propias y políticas CORS rigurosas.
-  * **Consistencia de Datos:** Se implementó transaccionalidad atómica (`prisma.$transaction`) para asegurar que el registro de mantenimiento y el reinicio del horómetro ocurran de manera indivisible.
-  * **Resiliencia Operativa:** Se diseñó la rutina de reversión (`trap 'rollback' ERR INT TERM`) y el control estricto de errores (`set -euo pipefail`) en `./deploy.sh`.
+1. **Backend Service (`backend`):** `node:22-alpine` container running Express and Prisma, exposing its own public HTTPS URL and connecting to MySQL over the private network (`${{MySQL.DATABASE_URL}}`).
+2. **Frontend Service (`frontend`):** `nginx:1.27-alpine` container serving the compiled Vite SPA on its own public HTTPS URL, configured with `VITE_API_URL` and `VITE_API_KEY`.
+3. **Database Service (`MySQL`):** Managed MySQL 8.4 instance with persistent storage.
+
+---
+
+## Engineering Practices
+
+* **Spec-Driven Development:** API endpoints, database models, validation rules, and system boundaries were specified in [`CONTRACT.md`](./CONTRACT.md) prior to implementation, backed by strict TypeScript (`"strict": true`) across frontend and backend.
+* **Data Consistency:** Maintenance registration and hour-meter cycle resets execute inside `prisma.$transaction` to guarantee atomic updates.
+* **Operational Resilience:** Automated deployments use strict bash error handling (`set -euo pipefail`), health-checked container dependencies, and automatic rollback traps.
+* **AI-Assisted Development:** Built with **Google Antigravity** as a technical copilot under human architectural review and verification.

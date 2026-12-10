@@ -1,19 +1,22 @@
 import { app } from './app';
 import { prisma } from './prisma';
+import { getMessages } from './i18n';
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 4000;
 
 const server = app.listen(PORT, () => {
-  console.log(`[API] Servidor iniciado y escuchando en http://localhost:${PORT}`);
-  console.log(`[API] Health check disponible en http://localhost:${PORT}/health`);
+  const msg = getMessages();
+  console.log(msg.app.serverStarted(PORT));
+  console.log(msg.app.healthCheckUrl(PORT));
 });
 
 // Manejo de apagado elegante (Graceful Shutdown)
 async function shutdown() {
-  console.log('\n[API] Apagando servidor de forma ordenada...');
+  const msg = getMessages();
+  console.log(msg.app.shuttingDown);
   server.close(async () => {
     await prisma.$disconnect();
-    console.log('[API] Conexión a la base de datos cerrada.');
+    console.log(msg.app.dbDisconnected);
     process.exit(0);
   });
 }

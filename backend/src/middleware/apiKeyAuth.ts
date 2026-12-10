@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { getRequestMessages } from '../i18n';
 
 export function apiKeyAuth(req: Request, res: Response, next: NextFunction) {
   // Peticiones preflight OPTIONS pasan sin autenticación
@@ -6,14 +7,15 @@ export function apiKeyAuth(req: Request, res: Response, next: NextFunction) {
     return next();
   }
 
+  const msg = getRequestMessages(req);
   const configuredApiKey = process.env.API_KEY;
 
   // Si no está configurada la variable en el entorno, bloquear por seguridad
   if (!configuredApiKey) {
-    console.error('[Seguridad] Variable API_KEY no configurada en el servidor.');
+    console.error(msg.auth.missingApiKeyLog);
     return res.status(500).json({
       error: true,
-      message: 'Error de configuración de seguridad en el servidor',
+      message: msg.auth.securityConfigError,
       details: null,
     });
   }
@@ -33,7 +35,7 @@ export function apiKeyAuth(req: Request, res: Response, next: NextFunction) {
   if (!providedKey || providedKey !== configuredApiKey) {
     return res.status(401).json({
       error: true,
-      message: 'Acceso no autorizado: la cabecera x-api-key o Authorization Bearer es inválida o está ausente',
+      message: msg.auth.unauthorized,
       details: null,
     });
   }

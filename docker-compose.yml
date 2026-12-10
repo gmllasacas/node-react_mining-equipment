@@ -39,6 +39,7 @@ services:
     environment:
       PORT: 4000
       NODE_ENV: production
+      APP_LOCALE: ${APP_LOCALE:-en}
       DATABASE_URL: mysql://${DB_USER:-mining_user}:${DB_PASSWORD:-mining_pass_2026}@db:3306/${DB_NAME:-equipos_mineros}
       API_KEY: ${API_KEY:-mining_secret_key_2026}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost,http://localhost:80,http://localhost:5173}

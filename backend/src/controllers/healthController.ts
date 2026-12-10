@@ -1,8 +1,11 @@
 import { Request, Response } from 'express';
 import { prisma } from '../prisma';
+import { getRequestMessages } from '../i18n';
 
 export async function checkHealth(req: Request, res: Response) {
   const startTime = Date.now();
+  const msg = getRequestMessages(req);
+
   try {
     // Consulta ligera a la base de datos para verificar conexión activa
     await prisma.$queryRaw`SELECT 1`;
@@ -23,7 +26,7 @@ export async function checkHealth(req: Request, res: Response) {
       services: {
         database: 'disconnected',
       },
-      error: 'No se pudo conectar con la base de datos',
+      error: msg.health.databaseConnectionError,
       details: error instanceof Error ? error.message : null,
     });
   }

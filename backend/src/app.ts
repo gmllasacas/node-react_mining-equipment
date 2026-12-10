@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import healthRoutes from './routes/healthRoutes';
 import equiposRoutes from './routes/equiposRoutes';
 import { apiKeyAuth } from './middleware/apiKeyAuth';
+import { getConfiguredLocale, getMessages, getRequestMessages } from './i18n';
 
 dotenv.config();
 
@@ -32,10 +33,10 @@ const corsOptions: cors.CorsOptions = {
     if (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
       return callback(null, true);
     }
-    return callback(new Error(`Bloqueado por CORS: origen no permitido (${origin})`));
+    return callback(new Error(getMessages().app.corsBlocked(origin)));
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'x-api-key'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-api-key', 'x-locale'],
   optionsSuccessStatus: 204,
 };
 
@@ -53,9 +54,11 @@ app.use('/api/equipos', apiKeyAuth, equiposRoutes);
 
 // Ruta raíz informativa
 app.get('/', (req: Request, res: Response) => {
+  const msg = getRequestMessages(req);
   res.status(200).json({
-    name: 'API de Registro de Equipos Mineros',
+    name: msg.app.apiName,
     version: '1.0.0',
+    locale: getConfiguredLocale(),
     health: '/health',
     endpoints: {
       equipos: '/api/equipos',
@@ -65,19 +68,21 @@ app.get('/', (req: Request, res: Response) => {
 
 // Manejo de rutas inexistentes (404)
 app.use((req: Request, res: Response) => {
+  const msg = getRequestMessages(req);
   res.status(404).json({
     error: true,
-    message: `Ruta no encontrada: ${req.method} ${req.path}`,
+    message: msg.app.routeNotFound(req.method, req.path),
     details: null,
   });
 });
 
 // Manejador global de errores
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
-  console.error('Error no controlado:', err);
+  const msg = getRequestMessages(req);
+  console.error(msg.app.unhandledErrorLog, err);
   res.status(500).json({
     error: true,
-    message: err.message || 'Error interno del servidor',
+    message: err.message || msg.app.internalServerError,
     details: process.env.NODE_ENV === 'development' ? err.stack : null,
   });
 });

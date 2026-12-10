@@ -49,3 +49,5 @@ desktop.ini
 .cache/
 *.tsbuildinfo
 
+BASE_INSTRUCTIONS.md
+IMPLEMENTATION_PLAN.md

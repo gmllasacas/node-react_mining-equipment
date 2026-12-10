@@ -6,8 +6,10 @@ import {
   validarHorometroConsistente,
   INTERVALOS_MANTENIMIENTO,
 } from '../services/maintenanceRules';
+import { getRequestMessages } from '../i18n';
 
 export async function listarEquipos(req: Request, res: Response) {
+  const msg = getRequestMessages(req);
   try {
     const equipos = await prisma.equipo.findMany({
       orderBy: { id: 'asc' },
@@ -18,19 +20,20 @@ export async function listarEquipos(req: Request, res: Response) {
   } catch (error) {
     return res.status(500).json({
       error: true,
-      message: 'Error interno al consultar los equipos',
+      message: msg.equipment.listError,
       details: error instanceof Error ? error.message : null,
     });
   }
 }
 
 export async function obtenerEquipoPorId(req: Request, res: Response) {
+  const msg = getRequestMessages(req);
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) {
       return res.status(400).json({
         error: true,
-        message: 'El identificador de equipo debe ser un número entero válido',
+        message: msg.equipment.invalidId,
         details: null,
       });
     }
@@ -47,7 +50,7 @@ export async function obtenerEquipoPorId(req: Request, res: Response) {
     if (!equipo) {
       return res.status(404).json({
         error: true,
-        message: `Equipo con ID ${id} no encontrado`,
+        message: msg.equipment.notFound(id),
         details: null,
       });
     }
@@ -69,20 +72,21 @@ export async function obtenerEquipoPorId(req: Request, res: Response) {
   } catch (error) {
     return res.status(500).json({
       error: true,
-      message: 'Error interno al obtener el detalle del equipo',
+      message: msg.equipment.detailError,
       details: error instanceof Error ? error.message : null,
     });
   }
 }
 
 export async function crearEquipo(req: Request, res: Response) {
+  const msg = getRequestMessages(req);
   try {
     const { codigo, tipo, horometro } = req.body;
 
     if (!codigo || typeof codigo !== 'string' || codigo.trim() === '') {
       return res.status(400).json({
         error: true,
-        message: 'El código del equipo es obligatorio y debe ser una cadena no vacía',
+        message: msg.equipment.codeRequired,
         details: null,
       });
     }
@@ -92,9 +96,7 @@ export async function crearEquipo(req: Request, res: Response) {
     if (!tipo || !(tipo in INTERVALOS_MANTENIMIENTO)) {
       return res.status(400).json({
         error: true,
-        message: `El tipo de equipo no es válido. Tipos aceptados: ${Object.keys(
-          INTERVALOS_MANTENIMIENTO
-        ).join(', ')}`,
+        message: msg.equipment.invalidType(Object.keys(INTERVALOS_MANTENIMIENTO).join(', ')),
         details: null,
       });
     }
@@ -103,7 +105,7 @@ export async function crearEquipo(req: Request, res: Response) {
     if (isNaN(horometroNum) || horometroNum < 0) {
       return res.status(400).json({
         error: true,
-        message: 'El horómetro debe ser un número igual o mayor a cero',
+        message: msg.equipment.invalidHourMeter,
         details: null,
       });
     }
@@ -116,7 +118,7 @@ export async function crearEquipo(req: Request, res: Response) {
     if (existente) {
       return res.status(409).json({
         error: true,
-        message: `Ya existe un equipo registrado con el código "${codigoNormalizado}"`,
+        message: msg.equipment.duplicateCode(codigoNormalizado),
         details: null,
       });
     }
@@ -134,19 +136,20 @@ export async function crearEquipo(req: Request, res: Response) {
   } catch (error) {
     return res.status(500).json({
       error: true,
-      message: 'Error interno al registrar el nuevo equipo',
+      message: msg.equipment.createError,
       details: error instanceof Error ? error.message : null,
     });
   }
 }
 
 export async function actualizarEquipo(req: Request, res: Response) {
+  const msg = getRequestMessages(req);
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) {
       return res.status(400).json({
         error: true,
-        message: 'El identificador de equipo debe ser un número entero válido',
+        message: msg.equipment.invalidId,
         details: null,
       });
     }
@@ -158,7 +161,7 @@ export async function actualizarEquipo(req: Request, res: Response) {
     if (!equipoActual) {
       return res.status(404).json({
         error: true,
-        message: `Equipo con ID ${id} no encontrado`,
+        message: msg.equipment.notFound(id),
         details: null,
       });
     }
@@ -174,7 +177,7 @@ export async function actualizarEquipo(req: Request, res: Response) {
       if (typeof codigo !== 'string' || codigo.trim() === '') {
         return res.status(400).json({
           error: true,
-          message: 'El código de equipo no puede ser vacío',
+          message: msg.equipment.codeEmpty,
           details: null,
         });
       }
@@ -186,7 +189,7 @@ export async function actualizarEquipo(req: Request, res: Response) {
         if (duplicado) {
           return res.status(409).json({
             error: true,
-            message: `El código "${codigoNormalizado}" ya pertenece a otro equipo`,
+            message: msg.equipment.duplicateCodeOther(codigoNormalizado),
             details: null,
           });
         }
@@ -198,9 +201,7 @@ export async function actualizarEquipo(req: Request, res: Response) {
       if (!(tipo in INTERVALOS_MANTENIMIENTO)) {
         return res.status(400).json({
           error: true,
-          message: `El tipo de equipo no es válido. Tipos aceptados: ${Object.keys(
-            INTERVALOS_MANTENIMIENTO
-          ).join(', ')}`,
+          message: msg.equipment.invalidType(Object.keys(INTERVALOS_MANTENIMIENTO).join(', ')),
           details: null,
         });
       }
@@ -212,7 +213,7 @@ export async function actualizarEquipo(req: Request, res: Response) {
       if (isNaN(nuevoHorometro) || nuevoHorometro < 0) {
         return res.status(400).json({
           error: true,
-          message: 'El horómetro debe ser un número numérico igual o mayor a cero',
+          message: msg.equipment.invalidHourMeter,
           details: null,
         });
       }
@@ -222,7 +223,10 @@ export async function actualizarEquipo(req: Request, res: Response) {
       if (!validarHorometroConsistente(nuevoHorometro, horometroUltimoMantenimiento)) {
         return res.status(400).json({
           error: true,
-          message: `El horómetro (${nuevoHorometro}h) no puede ser inferior al horómetro del último mantenimiento (${horometroUltimoMantenimiento}h)`,
+          message: msg.equipment.hourMeterBelowLastMaintenance(
+            nuevoHorometro,
+            horometroUltimoMantenimiento
+          ),
           details: null,
         });
       }
@@ -239,19 +243,20 @@ export async function actualizarEquipo(req: Request, res: Response) {
   } catch (error) {
     return res.status(500).json({
       error: true,
-      message: 'Error interno al actualizar el equipo',
+      message: msg.equipment.updateError,
       details: error instanceof Error ? error.message : null,
     });
   }
 }
 
 export async function eliminarEquipo(req: Request, res: Response) {
+  const msg = getRequestMessages(req);
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) {
       return res.status(400).json({
         error: true,
-        message: 'El identificador de equipo debe ser un número entero válido',
+        message: msg.equipment.invalidId,
         details: null,
       });
     }
@@ -263,7 +268,7 @@ export async function eliminarEquipo(req: Request, res: Response) {
     if (!equipo) {
       return res.status(404).json({
         error: true,
-        message: `Equipo con ID ${id} no encontrado`,
+        message: msg.equipment.notFound(id),
         details: null,
       });
     }
@@ -274,12 +279,12 @@ export async function eliminarEquipo(req: Request, res: Response) {
 
     return res.status(200).json({
       error: false,
-      message: `Equipo ${equipo.codigo} eliminado exitosamente con su historial asociado`,
+      message: msg.equipment.deletedSuccess(equipo.codigo),
     });
   } catch (error) {
     return res.status(500).json({
       error: true,
-      message: 'Error interno al eliminar el equipo',
+      message: msg.equipment.deleteError,
       details: error instanceof Error ? error.message : null,
     });
   }
