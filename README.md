@@ -1,7 +1,5 @@
 # Mining Equipment Registry
 
-[English](README.md) | [Español](README.es.md)
-
 ![React](https://img.shields.io/badge/React-19-20232A?style=flat&logo=react&logoColor=61DAFB)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat&logo=vite&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat&logo=typescript&logoColor=white)
@@ -15,6 +13,10 @@
 ![Nginx](https://img.shields.io/badge/Nginx-1.27-009639?style=flat&logo=nginx&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI/CD-2088FF?style=flat&logo=githubactions&logoColor=white)
 ![Railway](https://img.shields.io/badge/Railway-Deploy-0B0D0E?style=flat&logo=railway&logoColor=white)
+
+English | [Español](README.es.md)
+
+> **Note:** This project was created as a technical challenge for a job application.
 
 Full-stack system for tracking operating hours (hour meter), monitoring preventive maintenance cycles, and recording historical service interventions for mining machinery.
 
